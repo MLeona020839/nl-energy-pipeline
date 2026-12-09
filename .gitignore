@@ -230,3 +230,6 @@ data/processed/*
 .pgdata/
 artifacts/
 .scratch/
+
+# Private interview prep (kept locally, never committed)
+docs/INTERVIEW_NOTES.md
