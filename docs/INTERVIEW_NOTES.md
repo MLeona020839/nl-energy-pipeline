@@ -20,7 +20,7 @@ against a real Postgres, and re-ingests daily on a schedule.
 - Added residual-based anomaly detection (trailing robust z-score, no look-ahead) and a FastAPI service exposing
   prices, predictions, anomalies and model metrics.
 - Packaged with a multi-stage, non-root Docker image and docker-compose; GitHub Actions CI runs ruff, pytest
-  (44 tests, ~90% coverage) against a Postgres service container and builds the image; scheduled workflow ingests daily.
+  (45 tests, ~90% coverage) against a Postgres service container and builds the image; a second workflow publishes it to GHCR.
 - Deployed on Azure Container Apps with Azure Database for PostgreSQL; images are built and published by GitHub
   Actions, and daily ingestion and weekly retraining run as scheduled Container Apps Jobs.
 
@@ -29,7 +29,7 @@ against a real Postgres, and re-ingests daily on a schedule.
 - **Schema**: one table per source, primary key = UTC `timestamptz`. The timestamp is the natural key, so there is
   no surrogate id and the PK index serves every range query.
 - **Idempotence**: `INSERT ... ON CONFLICT (ts) DO UPDATE`. Re-running a window, retrying after a crash, or the daily
-  job re-fetching 3 days never duplicates rows, and late-published values overwrite earlier NULLs.
+  job re-fetching the last 7 days never duplicates rows, and late-published values overwrite earlier NULLs.
 - **Edge cases handled**: duplicate timestamps inside one batch (Postgres refuses to update the same row twice in
   one statement, so they are de-duplicated first), NaN to NULL, and a batch size that keeps rows x columns under
   Postgres' 65,535 bind-parameter limit.

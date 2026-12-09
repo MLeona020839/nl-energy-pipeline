@@ -97,7 +97,7 @@ Timestamps are ISO-8601, naive values are read as UTC. Interactive docs are at `
 | Decision | Why |
 |---|---|
 | **Store timestamps as UTC `timestamptz`; derive calendar features in `Europe/Amsterdam`** | Avoids DST ambiguity in storage and joins, while hour-of-day / holiday effects still follow local behaviour. |
-| **Every write is `INSERT ... ON CONFLICT DO UPDATE`** | Re-running a window, retrying after a crash, or the daily job re-fetching the last 3 days can never duplicate rows; late-published values overwrite earlier gaps. |
+| **Every write is `INSERT ... ON CONFLICT DO UPDATE`** | Re-running a window, retrying after a crash, or the daily job re-fetching the last 7 days can never duplicate rows; late-published values overwrite earlier gaps. |
 | **Ingest month by month, commit per month** | A failure leaves earlier months intact; the retry is just "run the same command again". |
 | **Retry only transient errors (5xx, timeouts); fail loudly otherwise** | A 599 from ENTSO-E killed a long backfill; a 401 or bad parameter should never be retried or swallowed. |
 | **Scrub `securityToken=` from error messages** | ENTSO-E takes the token as a query parameter, and `requests` echoes the URL in exceptions, i.e. into logs. |
